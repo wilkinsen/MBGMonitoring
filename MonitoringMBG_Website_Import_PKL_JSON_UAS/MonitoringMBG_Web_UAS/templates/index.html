@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MBG Transit Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">MBG</div><div><b>Transit Intelligence</b><small>Monitoring & AI Prediction</small></div></div>
+      <nav>
+        <a class="nav-link active" href="#overview">▦ <span>Overview</span></a>
+        <a class="nav-link" href="#artifacts">⇧ <span>Import Model</span></a>
+        <a class="nav-link" href="#prediction">◉ <span>Prediksi Transit</span></a>
+        <a class="nav-link" href="#history">◷ <span>Riwayat Sesi</span></a>
+      </nav>
+      <div class="sidebar-bottom"><span class="status-dot"></span> Prototype UAS · Teletubbies</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><span class="eyebrow">AI / DATA SCIENCE PROJECT</span><h1>Monitoring Distribusi MBG</h1><p>Estimasi waktu transit pengiriman berdasarkan model machine learning.</p></div>
+        <div class="top-status" id="topStatus"><span class="status-dot muted"></span> Model belum dimuat</div>
+      </header>
+
+      <section id="overview" class="metrics-grid">
+        <article class="metric-card"><div class="metric-icon blue">AI</div><div><span>Status Model</span><strong id="metricModel">Belum dimuat</strong><small>Import artefak training</small></div></article>
+        <article class="metric-card"><div class="metric-icon purple">X</div><div><span>Input Pengguna</span><strong>4 pilihan</strong><small>Diambil dari dataset</small></div></article>
+        <article class="metric-card"><div class="metric-icon green">JSON</div><div><span>Metadata</span><strong id="metricMetadata">Menunggu</strong><small>Opsi dropdown & metrik</small></div></article>
+        <article class="metric-card"><div class="metric-icon amber">⏱</div><div><span>Target Prediksi</span><strong>Menit transit</strong><small>transit_time_minutes</small></div></article>
+      </section>
+
+      <section id="artifacts" class="panel import-panel">
+        <div class="section-heading"><div><span class="eyebrow">TAHAP 01</span><h2>Import Model & Metadata</h2><p>Unggah dua file PKL dan satu JSON hasil ekspor notebook Google Colab.</p></div><span class="step-badge">Wajib sebelum prediksi</span></div>
+        <div class="upload-grid upload-grid-three">
+          <label class="upload-card" for="bundleFile"><div class="upload-symbol">PKL 1</div><div><b>Bundle Model</b><p>mbg_transit_bundle.pkl — pipeline + info</p><span id="bundleName">Belum ada file dipilih</span></div><input id="bundleFile" type="file" accept=".pkl"></label>
+          <label class="upload-card" for="modelFile"><div class="upload-symbol">PKL 2</div><div><b>Pipeline Model</b><p>mbg_transit_model.pkl — model murni</p><span id="modelName">Belum ada file dipilih</span></div><input id="modelFile" type="file" accept=".pkl"></label>
+          <label class="upload-card" for="jsonFile"><div class="upload-symbol json">JSON</div><div><b>Metadata Model</b><p>mbg_ui_metadata.json — fitur & dropdown</p><span id="jsonName">Belum ada file dipilih</span></div><input id="jsonFile" type="file" accept=".json"></label>
+        </div>
+        <div class="import-actions"><button id="loadArtifacts" class="btn primary">Muat Model & Metadata <span>→</span></button><div id="uploadMessage" class="inline-message">Pilih file hasil ekspor notebook terlebih dahulu.</div></div>
+        <div class="notice"><b>Catatan:</b> ketiga file harus berasal dari satu kali ekspor notebook yang sama. File PKL hanya boleh berasal dari tim sendiri. Versi scikit-learn saat menjalankan website harus sama dengan versi saat notebook membuat PKL.</div>
+      </section>
+
+      <section class="content-grid">
+        <section id="prediction" class="panel prediction-panel">
+          <div class="section-heading"><div><span class="eyebrow">TAHAP 02</span><h2>Prediksi Waktu Transit</h2><p>Pilih karakteristik distribusi. Jarak dan kapasitas diambil otomatis dari data historis yang cocok.</p></div><span class="live-pill"><i></i> AI Prediction</span></div>
+          <form id="predictionForm">
+            <div class="form-grid">
+              <div class="field full"><label for="province">1. Provinsi Tujuan</label><select id="province" required disabled><option>Import metadata JSON terlebih dahulu</option></select></div>
+              <div class="field"><label for="regional_cluster">2. Regional Cluster</label><select id="regional_cluster" required disabled><option>Menunggu pilihan provinsi</option></select></div>
+              <div class="field"><label for="beneficiary_category">3. Kategori Penerima</label><select id="beneficiary_category" required disabled><option>Menunggu pilihan cluster</option></select></div>
+              <div class="field full"><label for="delivery_transport_mode">4. Moda Transportasi</label><select id="delivery_transport_mode" required disabled><option>Menunggu kategori penerima</option></select></div>
+              <div class="field full"><label for="departure_datetime">5. Waktu Keberangkatan</label><input id="departure_datetime" type="datetime-local" required disabled></div>
+              <div class="field full historical-summary" id="historicalSummary">
+                <div class="historical-title">Jarak dan kapasitas otomatis dari data historis</div>
+                <div class="historical-values">
+                  <div><span>Median jarak</span><strong id="autoDistance">—</strong></div>
+                  <div><span>Median kapasitas dapur</span><strong id="autoCapacity">—</strong></div>
+                  <div><span>Data pembanding</span><strong id="autoCount">—</strong></div>
+                </div>
+                <p id="historicalHint">Pilih provinsi, cluster, kategori penerima, dan moda untuk melihat data historis yang cocok.</p>
+              </div>
+            </div>
+            <div class="form-foot"><span>Jarak dan kapasitas tidak diinput manual. Sistem menggunakan median kelompok data historis yang persis cocok dengan empat pilihan.</span><button id="predictBtn" class="btn primary" type="submit" disabled>Hitung Estimasi <span>→</span></button></div>
+          </form>
+          <div id="predictionResult" class="result-card hidden" aria-live="polite">
+            <div class="result-top"><span>HASIL ESTIMASI WAKTU TRANSIT</span><span class="result-check">✓ Prediksi berhasil</span></div>
+            <div class="result-value"><strong id="resultMinutes">--</strong><span>menit</span></div>
+            <div id="resultFormatted" class="result-format"></div>
+            <div class="arrival-estimate"><span>Estimasi waktu tiba</span><strong id="resultArrival">—</strong></div>
+            <div class="result-meta"><span>Model: <b id="resultModel">-</b></span><span>Target: <b>transit_time_minutes</b></span></div>
+            <div class="result-meta"><span>Median historis: <b id="resultHistorical">—</b></span><span>Jarak otomatis: <b id="resultDistance">—</b></span><span>Baris cocok: <b id="resultCount">—</b></span></div>
+            <p id="resultInterpretation"></p>
+          </div>
+        </section>
+
+        <aside class="panel model-panel">
+          <div class="section-heading"><div><span class="eyebrow">MODEL INFORMATION</span><h2>Informasi Model</h2><p>Ringkasan dari metadata JSON.</p></div></div>
+          <div class="model-name"><span class="model-chip">ML</span><div><small>Model terpilih</small><b id="modelNameInfo">Belum tersedia</b></div></div>
+          <h3>Metrik Evaluasi</h3>
+          <div id="metricsList" class="metrics-list"><div class="empty-state">Metrik akan muncul setelah metadata berhasil dimuat.</div></div>
+          <div class="feature-box"><b>Fitur model</b><ol><li>Province</li><li>Regional cluster</li><li>Beneficiary category</li><li>Kapasitas dapur (median historis)</li><li>Jarak pengiriman (median historis)</li><li>Moda transportasi</li></ol><p class="feature-note">Empat pilihan diisi pengguna. Dua fitur numerik diambil otomatis dari kelompok data historis yang cocok.</p></div>
+        </aside>
+      </section>
+
+      <section id="history" class="panel history-panel">
+        <div class="section-heading"><div><span class="eyebrow">TAHAP 03</span><h2>Riwayat Prediksi Sesi Ini</h2><p>Catatan prediksi yang dilakukan selama halaman ini digunakan.</p></div><button id="clearHistory" class="btn secondary" type="button">Hapus Riwayat</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Provinsi</th><th>Cluster</th><th>Kategori Penerima</th><th>Moda</th><th>Jarak Historis</th><th>Estimasi Transit</th><th>Estimasi Tiba</th></tr></thead><tbody id="historyBody"><tr><td colspan="8" class="empty-state">Belum ada prediksi pada sesi ini.</td></tr></tbody></table></div>
+        <p class="history-note">Riwayat ini disimpan sementara pada browser dan tidak menggantikan database operasional.</p>
+      </section>
+      <footer>Monitoring MBG · UAS Kecerdasan Artifisial dan Sains Data Dasar · Kelompok Teletubbies</footer>
+    </main>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
