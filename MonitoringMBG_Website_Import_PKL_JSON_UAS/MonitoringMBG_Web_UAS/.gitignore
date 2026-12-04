@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+instance/artifacts/*
+!instance/artifacts/.gitkeep
+*.pyc
+.env
